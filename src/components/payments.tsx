@@ -1,5 +1,11 @@
-import { useState } from "react";
+import React from "react";
 
-const Payments = () => {};
+interface PaymentProps {
+  className?: string;
+}
+
+const Payments: React.FC<PaymentProps> = ({ className }) => {
+  return <div className={className}>Payments Component</div>;
+};
 
 export default Payments;
