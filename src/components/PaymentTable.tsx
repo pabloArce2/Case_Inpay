@@ -62,16 +62,26 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({ data, loading }) => 
     ]
 
     return (
-        <Table<Payment>
-            columns={columns}
-            dataSource={data}
-            loading={loading}
-            rowKey="id"
-            pagination={{ pageSize: 8 }}
-            scroll={{
-                y: 500,
-                x: "max-content",
-            }}
-        />
+        <div
+            className="
+                [&_.ant-table-body]:min-h-[calc(100vh-265px)]! 
+                [&_.ant-table-placeholder]:min-h-[calc(100vh-265px)]!
+                [&_.ant-table-placeholder]:flex
+                [&_.ant-table-placeholder]:flex-col
+                [&_.ant-table-placeholder]:justify-center
+            "
+        >
+            <Table<Payment>
+                columns={columns}
+                dataSource={data}
+                loading={loading}
+                rowKey="id"
+                pagination={{ pageSize: 9 }}
+                scroll={{
+                    y: "calc(100vh - 250px)",
+                    x: "max-content",
+                }}
+            />
+        </div>
     )
 }
