@@ -1,73 +1,53 @@
-# React + TypeScript + Vite
+# Payments Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript single-page dashboard that visualizes a payments dataset with rich filtering, sorting, and quick health stats. It ships with mock data and a clean UI so you can explore transaction flows immediately.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Interactive payments table with pagination, currency-aware formatting, and sortable date/amount columns.
+- Sidebar filters for status, amount threshold (greater/less than), and exact date matching.
+- Summary cards for completed and failed counts plus total volume across the filtered set.
+- 800 ms simulated fetch delay to mimic a network load before rendering the dataset.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19, TypeScript, Vite 7.
+- Ant Design 6 for table, filters, cards, and statistics components.
+- Tailwind CSS 4 (via `@tailwindcss/vite`) with the Urbanist font; `clsx` + `tailwind-merge` helper for class composition.
+- `dayjs` for date comparisons; static data in `src/data/payments.json`.
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `src/App.tsx` – Mounts the full-screen payments experience.
+- `src/components/Payments.tsx` – Loads mock data, applies filters, and arranges the layout.
+- `src/components/PaymentTable.tsx` – Ant Design table with sorting, pagination, and formatting.
+- `src/components/PaymentsSidebar.tsx` – Filter controls and summary statistics.
+- `src/data/payments.json` – Sample payments dataset; extend or swap with your own source.
+- `src/types/index.ts` – Shared payment types; `src/lib/utils.ts` contains the `cn` class utility.
+- `src/assets/index.css` – Global styles, Tailwind setup, and Urbanist font face definitions.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Getting Started
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Prerequisites: Node.js 18+ and npm.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev        # start Vite dev server
+npm run lint       # eslint
+npm run format     # prettier
+npm run build      # type-check + production build to dist/
+npm run preview    # preview the production build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## How It Works
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- On mount, `Payments` simulates an API call, then hydrates state from `payments.json`.
+- Filters are combined: selected statuses, amount comparator (greater/less), and exact day match using `dayjs`.
+- Table state is fully client-side; tweak columns or page size in `src/components/PaymentTable.tsx`.
+- Summary cards recompute off the filtered dataset, keeping the KPIs in sync with user selections.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Customization
+
+- Replace or augment `src/data/payments.json` with real API data; swap the simulated delay with a real fetch.
+- Adjust theme and typography in `src/assets/index.css`; Ant Design theming can be applied via component props or global tokens.
+- Add new filters by extending `PaymentFilters` in `PaymentsSidebar.tsx` and updating the `useMemo` filter logic in `Payments.tsx`.

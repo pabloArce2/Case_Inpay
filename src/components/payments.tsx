@@ -5,9 +5,8 @@ import { BarChartOutlined } from "@ant-design/icons"
 import dayjs from "dayjs"
 
 import { cn } from "@/lib/utils"
-
-import { PaymentsSidebar, type PaymentFilters } from "./PaymentsSidebar"
-import { PaymentTable } from "./PaymentTable"
+import { PaymentsSidebar, type PaymentFilters } from "@/components/PaymentsSidebar"
+import { PaymentTable } from "@/components/PaymentTable"
 
 interface PaymentProps {
     className?: string

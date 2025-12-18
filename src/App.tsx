@@ -1,7 +1,7 @@
-import "./assets/index.css"
+import "@/assets/index.css"
 
-import Payments from "./components/Payments"
-import { cn } from "./lib/utils"
+import { cn } from "@/lib/utils"
+import Payments from "@/components/Payments"
 
 function App() {
     return (
