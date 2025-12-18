@@ -1,19 +1,27 @@
 import React, { useMemo } from "react"
 import type { Payment } from "@/types"
-import { ArrowDownOutlined, ArrowUpOutlined, DollarCircleOutlined, FilterOutlined } from "@ant-design/icons"
-import { Card, Col, Divider, Row, Select, Space, Statistic, Typography } from "antd"
+import { CheckCircleOutlined, CloseCircleOutlined, DollarCircleOutlined, FilterOutlined } from "@ant-design/icons"
+import { Card, DatePicker, Divider, InputNumber, Select, Space, Statistic, Typography } from "antd"
 
 import { cn } from "@/lib/utils"
 
-const { Title, Text } = Typography
+const { Text } = Typography
+
+export interface PaymentFilters {
+    amount?: number
+    amountOperator?: "gt" | "lt"
+    states?: string[]
+    date?: string | null
+}
 
 interface PaymentsSidebarProps {
     className?: string
     data: Payment[]
-    onSortChange?: (type: "amount" | "date", order: "asc" | "desc") => void
+    onFilterChange: (filters: PaymentFilters) => void
+    filters: PaymentFilters
 }
 
-export const PaymentsSidebar: React.FC<PaymentsSidebarProps> = ({ className, data, onSortChange }) => {
+export const PaymentsSidebar: React.FC<PaymentsSidebarProps> = ({ className, data, onFilterChange, filters }) => {
     const stats = useMemo(() => {
         const completed = data.filter((p) => p.status === "Completed").length
         const failed = data.filter((p) => p.status === "Failed").length
@@ -22,14 +30,14 @@ export const PaymentsSidebar: React.FC<PaymentsSidebarProps> = ({ className, dat
         return { completed, failed, totalAmount }
     }, [data])
 
+    const handleFilterUpdate = (update: Partial<PaymentFilters>) => {
+        onFilterChange({ ...filters, ...update })
+    }
+
     return (
         <div
-            className={cn("flex flex-col", className)}
-            style={{
-                minHeight: "calc(100vh - 210px)",
-                maxHeight: "calc(100vh - 210px)",
-                overflowY: "auto",
-            }}
+            className={cn("flex flex-col gap-4", className)}
+            style={{ maxHeight: "calc(100vh - 210px)", overflowY: "auto" }}
         >
             <Card
                 title={
@@ -38,50 +46,65 @@ export const PaymentsSidebar: React.FC<PaymentsSidebarProps> = ({ className, dat
                         <span>Filters</span>
                     </Space>
                 }
-                className="w-full border-slate-200 p-6 shadow-lg"
-                styles={{
-                    header: {
-                        backgroundColor: "#f9fafb",
-                        borderBottom: "1px solid #e5e7eb",
-                    },
-                }}
+                className="w-full border-slate-200 shadow-lg"
+                styles={{ header: { backgroundColor: "#f9fafb" } }}
             >
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-6">
                     <div>
-                        <Text strong type="secondary" className="mb-1 block text-xs uppercase">
-                            Sort by Amount
+                        <Text strong type="secondary" className="mb-2 block text-[10px] uppercase tracking-wider">
+                            By Amount
+                        </Text>
+                        <Space.Compact className="w-full">
+                            <Select
+                                defaultValue="gt"
+                                style={{ width: "40%" }}
+                                value={filters.amountOperator}
+                                onChange={(val) => handleFilterUpdate({ amountOperator: val as "gt" | "lt" })}
+                            >
+                                <Select.Option value="gt">{">"} More</Select.Option>
+                                <Select.Option value="lt">{"<"} Less</Select.Option>
+                            </Select>
+                            <InputNumber
+                                placeholder="Value"
+                                className="w-full"
+                                value={filters.amount}
+                                onChange={(val) => handleFilterUpdate({ amount: val ?? undefined })}
+                            />
+                        </Space.Compact>
+                    </div>
+
+                    <div>
+                        <Text strong type="secondary" className="mb-2 block text-[10px] uppercase tracking-wider">
+                            By State
                         </Text>
                         <Select
-                            placeholder="Select order"
+                            mode="multiple"
+                            placeholder="Select states"
                             className="w-full"
                             allowClear
-                            onChange={(value) => onSortChange?.("amount", value)}
+                            value={filters.states}
+                            onChange={(val) => handleFilterUpdate({ states: val })}
                             options={[
-                                { value: "asc", label: "Low to High", icon: <ArrowUpOutlined /> },
-                                { value: "desc", label: "High to Low", icon: <ArrowDownOutlined /> },
+                                { value: "Completed", label: "Completed" },
+                                { value: "Failed", label: "Failed" },
+                                { value: "Pending", label: "Pending" },
                             ]}
                         />
                     </div>
 
                     <div>
-                        <Text strong type="secondary" className="mb-1 block text-xs uppercase">
-                            Sort by Date
+                        <Text strong type="secondary" className="mb-2 block text-[10px] uppercase tracking-wider">
+                            By Date
                         </Text>
-                        <Select
-                            placeholder="Select order"
+                        <DatePicker
                             className="w-full"
-                            allowClear
-                            onChange={(value) => onSortChange?.("date", value)}
-                            options={[
-                                { value: "desc", label: "Newest First" },
-                                { value: "asc", label: "Oldest First" },
-                            ]}
+                            onChange={(date) =>
+                                handleFilterUpdate({ date: date ? date.format("YYYY-MM-DD") : null })
+                            }
                         />
                     </div>
                 </div>
             </Card>
-
-            <Divider className="bg-amber-50" style={{ margin: "12px 0" }} />
 
             <Card
                 title={
@@ -90,35 +113,25 @@ export const PaymentsSidebar: React.FC<PaymentsSidebarProps> = ({ className, dat
                         <span>Summary</span>
                     </Space>
                 }
-                className="w-full border-slate-200 p-2 shadow-lg"
-                styles={{
-                    header: { backgroundColor: "#f9fafb", borderBottom: "1px solid #e5e7eb" },
-                }}
+                className="w-full border-slate-200 shadow-lg"
+                styles={{ header: { backgroundColor: "#f9fafb" } }}
             >
-                <Text strong type="secondary" className="mb-4 block text-xs uppercase">
-                    Overview
-                </Text>
-
-                <div className="flex gap-2">
+                <div className="mb-4 flex justify-between gap-2">
                     <Statistic
                         title="Completed"
                         value={stats.completed}
-                        valueStyle={{ color: "#3f8600" }}
-                        prefix={<ArrowUpOutlined />}
+                        valueStyle={{ color: "#3f8600", fontSize: "18px" }}
+                        prefix={<CheckCircleOutlined style={{ fontSize: "14px" }} />}
                     />
                     <Statistic
                         title="Failed"
                         value={stats.failed}
-                        valueStyle={{ color: "#cf1322" }}
-                        prefix={<ArrowDownOutlined />}
+                        valueStyle={{ color: "#cf1322", fontSize: "18px" }}
+                        prefix={<CloseCircleOutlined style={{ fontSize: "14px" }} />}
                     />
                 </div>
-
                 <Divider style={{ margin: "12px 0" }} />
-
-                <div>
-                    <Statistic title="Total Volume" value={stats.totalAmount} precision={2} prefix="$" />
-                </div>
+                <Statistic title="Total Volume" value={stats.totalAmount} precision={2} prefix="$" />
             </Card>
         </div>
     )
